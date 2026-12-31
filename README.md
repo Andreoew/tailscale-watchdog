@@ -5,27 +5,63 @@
 
 Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.
 
-> **Status:** Early development and device testing. No public release is available yet.
+> **Status:** v1.0.0 — first public release, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
 
 ## Overview
 
-Tailscale Watchdog is an independent community project designed to monitor a Tailscale VPN connection and attempt to restore it if the VPN interface becomes unavailable.
+Tailscale Watchdog is an independent community project that monitors a Tailscale VPN connection on Android and Android TV and attempts to restore it automatically if the VPN interface becomes unavailable. It runs as a Shizuku Next ADB module — a background shell service plus an optional WebUI — and requires no root.
 
-The project is currently being tested as a **Shizuku Next module**, with particular attention to Android TV devices where VPN services may not reconnect reliably after a reboot.
+## Requirements
 
-## Planned features
+- [Tailscale](https://tailscale.com) installed and signed in to a tailnet.
+- [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next) installed and running (via ADB/wireless debugging, or root), with its service active.
+- The module's shell bridge / Full Trust permission granted in the Shizuku Next manager, since both the background service and the WebUI run shell commands (`pm`, `ip`, `dumpsys`, `am`, `cmd notification`).
 
-- Automatic VPN health checks and recovery.
-- Background recovery without opening the Tailscale app.
-- Optional visible recovery mode.
-- WebUI for service status and recovery settings.
-- Update support via GitHub releases (under evaluation).
+## Installation
 
-## Development status
+1. Install and start [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next). On Android TV, this is typically done over `adb connect`/`adb pair` from a computer on the same network — see the Shizuku Next README for the exact steps for your device.
+2. Install Tailscale and sign in.
+3. Download `Tailscale-Watchdog-<version>.zip` from this repository's [Releases](https://github.com/Andreoew/tailscale-watchdog/releases) page.
+4. Import the zip as an ADB module in the Shizuku Next manager and enable it.
+5. Grant the module's shell bridge / Full Trust permission when prompted.
+6. Open the module's WebUI to check status and choose a recovery mode.
 
-Initial testing on an Android 11 TV confirmed automatic VPN recovery after reboot without displaying the Tailscale interface. Compatibility across devices and Android versions has **not yet been established**.
+## How it works
 
-Documentation, installation instructions, package downloads, and update support will be added after further testing.
+- A background loop (`service.sh`) runs every 30 seconds, starting once the device has finished booting.
+- It looks for a Tailscale `tun` interface carrying a Tailscale CGNAT address (`100.64.0.0/10`), cross-checked against Android's own VPN network list (`dumpsys connectivity`).
+- If the VPN is missing for two consecutive checks, after a short cooldown it attempts recovery according to the selected mode:
+  - **Silent** — sends a reconnect request to Tailscale without opening its interface.
+  - **Notification (Experimental)** — same as Silent, plus a request for an Android notification once the VPN comes back. Notification delivery is not guaranteed on every device or Android version — Android TV in particular does not have a phone-style notification shade — which is why this mode stays marked experimental.
+  - **Visible** — opens the Tailscale app so reconnection can be completed on screen.
+- Status (service state, VPN state, recovery attempts, last result) is written to a local state file that the WebUI polls every 10 seconds.
+
+## Compatibility and acknowledgments
+
+Tailscale Watchdog is built on top of [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next), a community fork of Shizuku that adds the ADB module system and the shell bridge this project's service and WebUI depend on. **Tailscale Watchdog is an independent module with no official affiliation with the Shizuku Next project or with Tailscale Inc.** Both are credited here as the platforms this module runs on, not as partners, maintainers, or sponsors of this project.
+
+- Shizuku Next: <https://github.com/rushiranpise/Shizuku-Next> (installation instructions in its README)
+- Tailscale: <https://tailscale.com>
+
+**Homologated configuration:**
+
+- Shizuku Next `14.0.48-next (2445)`.
+- Device: TCL Smart TV, Android 11.
+- Confirmed: silent recovery, automatic startup after reboot, and ADB/Scrcpy access over Tailscale.
+
+No other device, Android version, or Shizuku Next version has been validated yet.
+
+## Known limitations
+
+This is a first, experimental release. A pre-release technical audit of `service.sh` identified the following limitations, tracked with planned fixes in [ROADMAP.md](ROADMAP.md):
+
+- **Interface presence vs. effective connectivity.** The health check confirms the Tailscale interface exists with a valid address and that Android reports a VPN network, but does not yet confirm end-to-end connectivity. A present-but-stuck tunnel may be reported as healthy.
+- **`dumpsys connectivity` inspection failures are currently treated as "VPN down."** A transient failure of this command can trigger an unnecessary recovery attempt. Fix planned for v1.0.1.
+- **No lock against multiple simultaneous service instances.** If the service is started more than once, both instances monitor and may act independently.
+- **No distinction for a voluntary disconnection.** If the VPN is turned off intentionally, the watchdog will still try to reconnect it after the usual detection window.
+- **Notification mode is experimental** for the reason above, and is not expected to reliably show on every device.
+
+See [ROADMAP.md](ROADMAP.md) for the full list and planned versions.
 
 ## Author
 
@@ -33,8 +69,8 @@ Documentation, installation instructions, package downloads, and update support 
 
 ## Disclaimer
 
-This is an independent community project. It is **not affiliated with, maintained by, sponsored by, or endorsed by Tailscale Inc.** Tailscale is a trademark of its respective owner.
+This is an independent community project. It is **not affiliated with, maintained by, sponsored by, or endorsed by Tailscale Inc. or the Shizuku Next project.** Tailscale is a trademark of its respective owner.
 
 ## License
 
-To be determined before the first public source release.
+MIT — see [LICENSE](LICENSE).
