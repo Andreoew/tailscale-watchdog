@@ -1,28 +1,86 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Tailscale Watchdog</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>Tailscale Watchdog · v1.0.0</h1>
-    <p id="status">Verificando</p>
-    <p id="vpn"></p>
-    <small id="detail"></small>
-    <small id="attempts"></small>
-    <small id="result"></small>
-    <p>Modo de recuperação</p>
-    <select id="mode">
-      <option value="silent">Silencioso</option>
-      <option value="notify">Notificação</option>
-      <option value="visible">Visível</option>
-    </select>
-    <small id="config"></small>
-    <button id="refresh" type="button">Atualizar</button>
-  </main>
+  <div class="app">
+    <header class="hero">
+      <img id="banner" class="banner" src="banner.png" width="2172" height="724" alt="Tailscale Watchdog">
+      <div class="toolbar">
+        <div class="lang" role="group" aria-labelledby="lang-label">
+          <span id="lang-label" class="sr-only" data-i18n="language">Language</span>
+          <button type="button" class="chip" id="lang-en" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="chip" id="lang-pt" data-lang="pt-BR" aria-pressed="false">Português</button>
+        </div>
+        <button type="button" class="action" id="refresh" data-i18n="refresh">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="status-heading">
+        <div class="section-head">
+          <h1 id="status-heading" data-i18n="statusHeading">Service status</h1>
+          <p class="meta" id="module-meta"></p>
+        </div>
+        <div class="cards" id="status-region" aria-live="polite">
+          <article class="card" id="card-service" data-tone="idle">
+            <h2 data-i18n="service">Service</h2>
+            <p class="value" id="status">Checking</p>
+          </article>
+          <article class="card" id="card-vpn" data-tone="idle">
+            <h2 data-i18n="vpn">VPN</h2>
+            <p class="value" id="vpn">Unknown</p>
+          </article>
+          <article class="card" id="card-activity" data-tone="idle">
+            <h2 data-i18n="activity">Last activity</h2>
+            <p class="value" id="detail">—</p>
+          </article>
+          <article class="card" id="card-attempts" data-tone="idle">
+            <h2 data-i18n="attempts">Recovery attempts</h2>
+            <p class="value" id="attempts">—</p>
+          </article>
+        </div>
+        <p class="result" id="result"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="mode-label">
+        <h2 id="mode-label" data-i18n="recovery">Recovery mode</h2>
+        <div class="modes" id="mode" role="radiogroup" aria-labelledby="mode-label">
+          <button type="button" class="mode" role="radio" data-mode="silent" aria-checked="true">
+            <span class="mode-title" data-i18n="modeSilent">Silent</span>
+            <span class="mode-desc" data-i18n="modeSilentDesc">Reconnects in the background without opening Tailscale.</span>
+          </button>
+          <button type="button" class="mode" role="radio" data-mode="notify" aria-checked="false">
+            <span class="mode-title" data-i18n="modeNotify">Notification (Experimental)</span>
+            <span class="mode-desc" data-i18n="modeNotifyDesc">Reconnects in the background and asks Android to show a notice when the VPN returns.</span>
+          </button>
+          <button type="button" class="mode" role="radio" data-mode="visible" aria-checked="false">
+            <span class="mode-title" data-i18n="modeVisible">Visible</span>
+            <span class="mode-desc" data-i18n="modeVisibleDesc">Opens the Tailscale app so recovery can be completed on screen.</span>
+          </button>
+        </div>
+        <p class="feedback" id="config" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="perm-label">
+        <div class="section-head">
+          <h2 id="perm-label" data-i18n="permissions">Module permissions</h2>
+          <button type="button" class="action secondary" id="open-settings" hidden data-i18n="openSettings">Open module settings</button>
+        </div>
+        <p class="note" id="perm-note"></p>
+        <ul class="perms" id="permissions"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <p data-i18n="disclaimer">Independent community project. Not affiliated with Tailscale Inc.</p>
+    </footer>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
