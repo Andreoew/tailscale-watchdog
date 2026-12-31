@@ -1,7 +1,7 @@
 #!/system/bin/sh
 umask 077
-STATE=/data/local/tmp/adssservicetest.state
-MODE=/data/local/tmp/adssservicetest.mode
+STATE=/data/local/tmp/adss_tailscale_watchdog.state
+MODE=/data/local/tmp/adss_tailscale_watchdog.mode
 pending=0
 attempts=0
 failures=0

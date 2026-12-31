@@ -1,6 +1,6 @@
 const MODES = ['silent', 'notify', 'visible'];
-const MODE_FILE = '/data/local/tmp/adssservicetest.mode';
-const STATE_FILE = '/data/local/tmp/adssservicetest.state';
+const MODE_FILE = '/data/local/tmp/adss_tailscale_watchdog.mode';
+const STATE_FILE = '/data/local/tmp/adss_tailscale_watchdog.state';
 
 const VPN_LABELS = {
   up: 'VPN detectada',
