@@ -1,3 +1,6 @@
+![Tailscale Watchdog](banner.png)
+
+
 # Tailscale Watchdog
 
 Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.
