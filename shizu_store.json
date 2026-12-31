@@ -1,0 +1,8 @@
+{
+    "name": "Tailscale Watchdog",
+    "description": "Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.",
+    "requires_shizuku": true,
+    "category": "Network",
+    "homepage": "https://github.com/Andreoew/tailscale-watchdog",
+    "license": "MIT"
+  }

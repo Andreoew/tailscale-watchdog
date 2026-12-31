@@ -7,3 +7,4 @@ description=Automatic Tailscale VPN monitoring and recovery for Android and Andr
 banner=banner.png
 webui=webui
 usesShellBridge=true
+updateJson=https://raw.githubusercontent.com/Andreoew/tailscale-watchdog/main/update.json
