@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teste de Serviço 2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Tailscale Watchdog · v2.2</h1>
+    <p id="status">Verificando</p>
+    <p id="vpn"></p>
+    <small id="detail"></small>
+    <small id="attempts"></small>
+    <small id="result"></small>
+    <p>Modo de recuperação</p>
+    <select id="mode">
+      <option value="silent">Silencioso</option>
+      <option value="notify">Notificação</option>
+      <option value="visible">Visível</option>
+    </select>
+    <small id="config"></small>
+    <button id="refresh" type="button">Atualizar</button>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

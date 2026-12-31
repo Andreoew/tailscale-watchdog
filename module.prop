@@ -1,0 +1,8 @@
+id=adssservicetest
+name=Teste de Serviço
+version=2.2
+versionCode=4
+author=André de Souza
+description=Monitor experimental e recuperação do Tailscale.
+webui=webui
+usesShellBridge=true

@@ -1,0 +1,10 @@
+# Local test versions
+/adss-service-test-v2.2/
+/adss-service-test-v2.2.zip
+
+# macOS
+.DS_Store
+
+# Local development
+.env
+*.log
