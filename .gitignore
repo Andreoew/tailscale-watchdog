@@ -8,3 +8,9 @@
 # Local development
 .env
 *.log
+
+# Build artifacts
+/dist/
+
+# Build artifacts
+/dist/
