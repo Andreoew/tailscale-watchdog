@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.2] — 2026-12-31
+
+Fixes the Shizuku Next update mechanism. No functional, interface, or service behavior changes.
+
+### Fixed
+
+- The release zip now ships `update.json` as the URL of the remote manifest, which is the
+  format Shizuku Next actually reads from an installed module.
+- Removed the unrecognized `updateJson` property from `module.prop`.
+- Remote manifest updated to `1.0.2` / `versionCode` `102`.
+
+### Notes
+
+- Devices still on 1.0.0 or 1.0.1 need one manual install of this zip. Those earlier packages
+  did not include the update pointer, so the manager never offered an update.
+- `service.sh`, WebUI, and recovery behavior are identical to 1.0.1.
+- The `dumpsys connectivity` inspection-failure fix remains pending and is now planned for
+  v1.0.3 (see [ROADMAP.md](ROADMAP.md)).
+
 ## [1.0.1] — 2026-12-31
 
 Homologation release. Its only purpose is to validate the Shizuku Next update mechanism

@@ -8,8 +8,17 @@ listed here is fixed yet unless stated otherwise — v1.0.0 ships with these ite
 
 Homologation release used only to validate the Shizuku Next self-update flow
 (`update.json` → zip download → reinstall). No service, WebUI, or recovery behavior changes.
+The installed module did not offer the update: Shizuku Next reads an `update.json` pointer
+from the installed zip, and that file was not packaged.
 
-## v1.0.2 (planned)
+## v1.0.2
+
+Fixes the update packaging contract. The zip ships `update.json` containing the remote
+manifest URL (`update.url`). The unrecognized `updateJson` key is removed from `module.prop`.
+No service, WebUI, or recovery behavior changes. Devices on 1.0.0 or 1.0.1 need one manual
+install of this zip before later updates can be offered in the manager.
+
+## v1.0.3 (planned)
 
 - **`dumpsys connectivity` failures conflated with "VPN down."** A transient failure of the
   `dumpsys connectivity` call is currently indistinguishable from a confirmed missing VPN, because

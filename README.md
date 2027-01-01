@@ -5,7 +5,7 @@
 
 Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.
 
-> **Status:** v1.0.1 — homologation release for the Shizuku Next update mechanism, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
+> **Status:** v1.0.2 — update-mechanism fix, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
 
 ## Overview
 
@@ -25,6 +25,8 @@ Tailscale Watchdog is an independent community project that monitors a Tailscale
 4. Import the zip as an ADB module in the Shizuku Next manager and enable it.
 5. Grant the module's shell bridge / Full Trust permission when prompted.
 6. Open the module's WebUI to check status and choose a recovery mode.
+
+Install **v1.0.2 or later by hand once** if the device still has v1.0.0 or v1.0.1. Those packages did not ship the `update.json` pointer that Shizuku Next reads from the installed module, so they cannot offer an in-app update. After v1.0.2 is installed, later versions can be offered from the module card.
 
 ## How it works
 
@@ -56,7 +58,7 @@ No other device, Android version, or Shizuku Next version has been validated yet
 This is a first, experimental release. A pre-release technical audit of `service.sh` identified the following limitations, tracked with planned fixes in [ROADMAP.md](ROADMAP.md):
 
 - **Interface presence vs. effective connectivity.** The health check confirms the Tailscale interface exists with a valid address and that Android reports a VPN network, but does not yet confirm end-to-end connectivity. A present-but-stuck tunnel may be reported as healthy.
-- **`dumpsys connectivity` inspection failures are currently treated as "VPN down."** A transient failure of this command can trigger an unnecessary recovery attempt. Fix planned for v1.0.2.
+- **`dumpsys connectivity` inspection failures are currently treated as "VPN down."** A transient failure of this command can trigger an unnecessary recovery attempt. Fix planned for v1.0.3.
 - **No lock against multiple simultaneous service instances.** If the service is started more than once, both instances monitor and may act independently.
 - **No distinction for a voluntary disconnection.** If the VPN is turned off intentionally, the watchdog will still try to reconnect it after the usual detection window.
 - **Notification mode is experimental** for the reason above, and is not expected to reliably show on every device.
