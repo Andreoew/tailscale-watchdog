@@ -26,15 +26,13 @@ while true; do
       result=inspection_error
     elif ! owner=$(printf '%s\n' "$packages" | awk '$1 == "package:com.tailscale.ipn" && $2 ~ /^uid:[0-9]+$/ { sub(/^uid:/, "", $2); print $2; count++ } END { if (count != 1) exit 1 }'); then
       result=inspection_error
-    elif ! detected=$(printf '%s\n' "$connectivity" | awk -v owner="$owner" -v interfaces="$interfaces" '
-      BEGIN {
-        n = split(interfaces, lines, "\n")
-        for (i = 1; i <= n; i++) {
-          split(lines[i], fields, /[[:space:]]+/)
-          if (fields[2] ~ /^tun[0-9]+$/ && fields[3] == "inet" &&
-              fields[4] ~ /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./)
-            tunnels[fields[2]] = 1
-        }
+    elif ! detected=$(printf '%s\n' "$interfaces" '__WATCHDOG_CONNECTIVITY__' "$connectivity" | awk -v owner="$owner" '
+      $0 == "__WATCHDOG_CONNECTIVITY__" { connectivity = 1; next }
+      !connectivity {
+        if ($2 ~ /^tun[0-9]+$/ && $3 == "inet" &&
+            $4 ~ /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./)
+          tunnels[$2] = 1
+        next
       }
       /^[[:space:]]*NetworkAgentInfo\{/ {
         if ($0 !~ ("OwnerUid: " owner "([ ,}]|$)")) next
