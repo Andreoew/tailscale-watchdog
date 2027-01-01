@@ -22,7 +22,34 @@ while true; do
       result=inspection_error
     elif ! connectivity=$(dumpsys connectivity 2>/dev/null); then
       result=inspection_error
-    elif printf '%s\n' "$interfaces" | grep -Eq '^[0-9]+: tun[0-9]+ +inet 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.' && printf '%s\n' "$connectivity" | grep -q 'type: VPN'; then
+    elif ! packages=$(pm list packages -U com.tailscale.ipn 2>/dev/null); then
+      result=inspection_error
+    elif ! owner=$(printf '%s\n' "$packages" | awk '$1 == "package:com.tailscale.ipn" && $2 ~ /^uid:[0-9]+$/ { sub(/^uid:/, "", $2); print $2; count++ } END { if (count != 1) exit 1 }'); then
+      result=inspection_error
+    elif ! detected=$(printf '%s\n' "$connectivity" | awk -v owner="$owner" -v interfaces="$interfaces" '
+      BEGIN {
+        n = split(interfaces, lines, "\n")
+        for (i = 1; i <= n; i++) {
+          split(lines[i], fields, /[[:space:]]+/)
+          if (fields[2] ~ /^tun[0-9]+$/ && fields[3] == "inet" &&
+              fields[4] ~ /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./)
+            tunnels[fields[2]] = 1
+        }
+      }
+      /^[[:space:]]*NetworkAgentInfo\{/ {
+        if ($0 !~ ("OwnerUid: " owner "([ ,}]|$)")) next
+        if ($0 !~ /Transports: ([A-Z_]+[|])*VPN([| ]|$)/) next
+        if (match($0, /InterfaceName: tun[0-9]+ /)) {
+          iface = substr($0, RSTART, RLENGTH)
+          sub(/^InterfaceName: /, "", iface)
+          sub(/ $/, "", iface)
+          if (iface in tunnels) found = 1
+        }
+      }
+      END { print (found ? "up" : "down") }
+    '); then
+      result=inspection_error
+    elif [ "$detected" = up ]; then
       vpn=up
       failures=0
       result=healthy
