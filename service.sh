@@ -7,6 +7,9 @@ attempts=0
 failures=0
 last=-120
 boot=$(cat /proc/sys/kernel/random/boot_id) || exit 1
+workdir=$(mktemp -d /data/local/tmp/adss_tailscale_watchdog.XXXXXX) || exit 1
+trap 'rm -rf "$workdir"' EXIT
+trap 'exit 1' HUP INT TERM
 while true; do
   read -r up rest < /proc/uptime
   now=${up%%.*}
@@ -18,17 +21,16 @@ while true; do
     if ! pm path com.tailscale.ipn >/dev/null 2>&1; then
       vpn=missing
       result=not_installed
-    elif ! interfaces=$(ip -o addr show 2>/dev/null); then
+    elif ! ip -o addr show > "$workdir/interfaces" 2>/dev/null; then
       result=inspection_error
-    elif ! connectivity=$(dumpsys connectivity 2>/dev/null); then
+    elif ! dumpsys connectivity > "$workdir/connectivity" 2>/dev/null; then
       result=inspection_error
     elif ! packages=$(pm list packages -U com.tailscale.ipn 2>/dev/null); then
       result=inspection_error
     elif ! owner=$(printf '%s\n' "$packages" | awk '$1 == "package:com.tailscale.ipn" && $2 ~ /^uid:[0-9]+$/ { sub(/^uid:/, "", $2); print $2; count++ } END { if (count != 1) exit 1 }'); then
       result=inspection_error
-    elif ! detected=$(printf '%s\n' "$interfaces" '__WATCHDOG_CONNECTIVITY__' "$connectivity" | awk -v owner="$owner" '
-      $0 == "__WATCHDOG_CONNECTIVITY__" { connectivity = 1; next }
-      !connectivity {
+    elif ! detected=$(awk -v owner="$owner" -v interface_file="$workdir/interfaces" '
+      FILENAME == interface_file {
         if ($2 ~ /^tun[0-9]+$/ && $3 == "inet" &&
             $4 ~ /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./)
           tunnels[$2] = 1
@@ -45,7 +47,7 @@ while true; do
         }
       }
       END { print (found ? "up" : "down") }
-    '); then
+    ' "$workdir/interfaces" "$workdir/connectivity"); then
       result=inspection_error
     elif [ "$detected" = up ]; then
       vpn=up
@@ -85,6 +87,7 @@ while true; do
       fi
     fi
   fi
+  rm -f "$workdir/interfaces" "$workdir/connectivity"
   printf '%s %s %s %s %s %s\n' "$now" "$boot" "$vpn" "$attempts" "$last" "$result" > "$STATE.tmp" || exit 1
   mv "$STATE.tmp" "$STATE" || exit 1
   sleep 30
