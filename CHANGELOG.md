@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.1] — 2026-12-31
+
+Homologation release. Its only purpose is to validate the Shizuku Next update mechanism
+(`update.json` → zip download → reinstall). No functional, interface, or service behavior
+changes.
+
+### Changed
+
+- Version metadata bumped to `1.0.1` / `versionCode` `101`.
+- `update.json` points to the `v1.0.1` release asset.
+
+### Unchanged
+
+- `service.sh`, WebUI, and recovery behavior are identical to 1.0.0.
+- The `dumpsys connectivity` inspection-failure fix remains pending and is now planned for
+  v1.0.2 (see [ROADMAP.md](ROADMAP.md)).
+
 ## [1.0.0] — 2026-12-31
 
 First public release. Experimental.

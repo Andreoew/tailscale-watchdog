@@ -1,7 +1,7 @@
 id=adss_tailscale_watchdog
 name=Tailscale Watchdog
-version=1.0.0
-versionCode=100
+version=1.0.1
+versionCode=101
 author=André de Souza
 description=Automatic Tailscale VPN monitoring and recovery for Android and Android TV.
 banner=banner.png

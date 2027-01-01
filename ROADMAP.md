@@ -4,7 +4,12 @@ This file tracks items identified in the pre-release technical audit of `service
 release packaging/distribution metadata, together with the version each is planned for. Nothing
 listed here is fixed yet unless stated otherwise — v1.0.0 ships with these items open by design.
 
-## v1.0.1 (planned)
+## v1.0.1
+
+Homologation release used only to validate the Shizuku Next self-update flow
+(`update.json` → zip download → reinstall). No service, WebUI, or recovery behavior changes.
+
+## v1.0.2 (planned)
 
 - **`dumpsys connectivity` failures conflated with "VPN down."** A transient failure of the
   `dumpsys connectivity` call is currently indistinguishable from a confirmed missing VPN, because
@@ -14,9 +19,6 @@ listed here is fixed yet unless stated otherwise — v1.0.0 ships with these ite
   mirroring the existing error handling already used for `ip -o addr show`, so an inspection
   failure produces `result=inspection_error` without incrementing the failure counter or
   triggering recovery.
-- This release doubles as the first real-world validation of the Shizuku Next self-update flow
-  (`update.json` → zip download → reinstall), since it is the first version bump published after
-  1.0.0.
 
 ## Backlog (no version assigned yet)
 
