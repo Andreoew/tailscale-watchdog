@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.3] — 2026-12-31
+
+Distinguishes a `dumpsys connectivity` inspection failure from a disconnected VPN.
+
+### Fixed
+
+- `service.sh` now runs `dumpsys connectivity` in its own guarded branch, matching the existing
+  `ip -o addr show` error handling.
+- A failed inspection sets `result=inspection_error` and leaves the VPN state unknown. It does
+  not increment the failure counter or trigger recovery.
+
+### Unchanged
+
+- WebUI, banners, recovery modes, and the 1.0.2 update pointer packaging.
+- Other audit items remain in [ROADMAP.md](ROADMAP.md).
+
 ## [1.0.2] — 2026-12-31
 
 Fixes the Shizuku Next update mechanism. No functional, interface, or service behavior changes.

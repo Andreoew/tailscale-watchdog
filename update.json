@@ -1,6 +1,6 @@
 {
-    "version": "1.0.2",
-    "versionCode": 102,
-    "zipUrl": "https://github.com/Andreoew/tailscale-watchdog/releases/download/v1.0.2/Tailscale-Watchdog-1.0.2.zip",
-    "changelog": "Fixes the Shizuku Next update mechanism by shipping the update pointer inside the module zip."
+    "version": "1.0.3",
+    "versionCode": 103,
+    "zipUrl": "https://github.com/Andreoew/tailscale-watchdog/releases/download/v1.0.3/Tailscale-Watchdog-1.0.3.zip",
+    "changelog": "Treats dumpsys connectivity failures as inspection errors instead of a disconnected VPN."
 }

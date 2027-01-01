@@ -18,16 +18,13 @@ manifest URL (`update.url`). The unrecognized `updateJson` key is removed from `
 No service, WebUI, or recovery behavior changes. Devices on 1.0.0 or 1.0.1 need one manual
 install of this zip before later updates can be offered in the manager.
 
-## v1.0.3 (planned)
+## v1.0.3
 
-- **`dumpsys connectivity` failures conflated with "VPN down."** A transient failure of the
-  `dumpsys connectivity` call is currently indistinguishable from a confirmed missing VPN, because
-  both share the same `elif` branch as the interface check in `service.sh`. This can trigger an
-  unnecessary recovery attempt (notification, silent reconnect, or opening Tailscale) when nothing
-  is actually wrong with the VPN. Planned fix: give `dumpsys connectivity` its own guarded branch,
-  mirroring the existing error handling already used for `ip -o addr show`, so an inspection
-  failure produces `result=inspection_error` without incrementing the failure counter or
-  triggering recovery.
+- **`dumpsys connectivity` failures conflated with "VPN down."** Fixed. A failed
+  `dumpsys connectivity` call now has its own guarded branch, matching the existing
+  `ip -o addr show` handling. Inspection failure sets `result=inspection_error` without
+  incrementing the failure counter or triggering recovery. A successful inspection that finds
+  no VPN is still treated as disconnected.
 
 ## Backlog (no version assigned yet)
 

@@ -5,7 +5,7 @@
 
 Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.
 
-> **Status:** v1.0.2 — update-mechanism fix, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
+> **Status:** v1.0.3 — `dumpsys connectivity` inspection fix, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
 
 ## Overview
 
@@ -31,7 +31,7 @@ Install **v1.0.2 or later by hand once** if the device still has v1.0.0 or v1.0.
 ## How it works
 
 - A background loop (`service.sh`) runs every 30 seconds, starting once the device has finished booting.
-- It looks for a Tailscale `tun` interface carrying a Tailscale CGNAT address (`100.64.0.0/10`), cross-checked against Android's own VPN network list (`dumpsys connectivity`).
+- It looks for a Tailscale `tun` interface carrying a Tailscale CGNAT address (`100.64.0.0/10`), cross-checked against Android's own VPN network list (`dumpsys connectivity`). If `ip` or `dumpsys connectivity` cannot be inspected, the check records `inspection_error` and does not treat that failure as a disconnected VPN.
 - If the VPN is missing for two consecutive checks, after a short cooldown it attempts recovery according to the selected mode:
   - **Silent** — sends a reconnect request to Tailscale without opening its interface.
   - **Notification (Experimental)** — same as Silent, plus a request for an Android notification once the VPN comes back. Notification delivery is not guaranteed on every device or Android version — Android TV in particular does not have a phone-style notification shade — which is why this mode stays marked experimental.
@@ -58,7 +58,6 @@ No other device, Android version, or Shizuku Next version has been validated yet
 This is a first, experimental release. A pre-release technical audit of `service.sh` identified the following limitations, tracked with planned fixes in [ROADMAP.md](ROADMAP.md):
 
 - **Interface presence vs. effective connectivity.** The health check confirms the Tailscale interface exists with a valid address and that Android reports a VPN network, but does not yet confirm end-to-end connectivity. A present-but-stuck tunnel may be reported as healthy.
-- **`dumpsys connectivity` inspection failures are currently treated as "VPN down."** A transient failure of this command can trigger an unnecessary recovery attempt. Fix planned for v1.0.3.
 - **No lock against multiple simultaneous service instances.** If the service is started more than once, both instances monitor and may act independently.
 - **No distinction for a voluntary disconnection.** If the VPN is turned off intentionally, the watchdog will still try to reconnect it after the usual detection window.
 - **Notification mode is experimental** for the reason above, and is not expected to reliably show on every device.

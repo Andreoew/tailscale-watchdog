@@ -20,7 +20,9 @@ while true; do
       result=not_installed
     elif ! interfaces=$(ip -o addr show 2>/dev/null); then
       result=inspection_error
-    elif printf '%s\n' "$interfaces" | grep -Eq '^[0-9]+: tun[0-9]+ +inet 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.' && dumpsys connectivity | grep -q 'type: VPN'; then
+    elif ! connectivity=$(dumpsys connectivity 2>/dev/null); then
+      result=inspection_error
+    elif printf '%s\n' "$interfaces" | grep -Eq '^[0-9]+: tun[0-9]+ +inet 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.' && printf '%s\n' "$connectivity" | grep -q 'type: VPN'; then
       vpn=up
       failures=0
       result=healthy
