@@ -5,7 +5,7 @@
 
 Automatic Tailscale VPN monitoring and recovery for Android and Android TV using Shizuku Next.
 
-> **Status:** v1.0.3 — `dumpsys connectivity` inspection fix, **experimental**. Functionally homologated on one device (see Compatibility below); behavior on other devices, Android versions, or Shizuku Next versions has not yet been established.
+> **Status:** v1.0.3 remains the published release. v1.0.4 is under homologation; isolated detector checks passed on Android 11 and Android 16.
 
 ## Overview
 
@@ -51,7 +51,9 @@ Tailscale Watchdog is built on top of [Shizuku Next](https://github.com/rushiran
 - Device: TCL Smart TV, Android 11.
 - Confirmed: silent recovery, automatic startup after reboot, and ADB/Scrcpy access over Tailscale.
 
-No other device, Android version, or Shizuku Next version has been validated yet.
+The unreleased v1.0.4 detector was also tested on Android 16 with an active VPN. Full module recovery and startup after reboot on that device remain unverified.
+
+For v1.0.4, detection additionally matches the Tailscale package UID and VPN transport to the same CGNAT tunnel. This does not establish end-to-end reachability.
 
 ## Known limitations
 

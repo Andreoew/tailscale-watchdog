@@ -26,6 +26,13 @@ install of this zip before later updates can be offered in the manager.
   incrementing the failure counter or triggering recovery. A successful inspection that finds
   no VPN is still treated as disconnected.
 
+## v1.0.4 (unreleased)
+
+- Cross-version VPN detection using the Tailscale package UID, VPN transport and matching tunnel.
+- Restricted temporary files avoid shell argument limits on large connectivity dumps.
+- Isolated detector tests passed on Android 11 and 16; full module homologation pending.
+- Keep the public update manifest at v1.0.3 until the new release asset is available.
+
 ## Backlog (no version assigned yet)
 
 - **Interface presence vs. effective connectivity.** `vpn=up` / `result=healthy` are granted based

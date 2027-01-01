@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.4] — Unreleased
+
+### Fixed
+
+- Identify the Tailscale VPN by its package UID, VPN transport and matching CGNAT tunnel.
+- Read connectivity dumps from restricted temporary files to avoid Android shell argument limits.
+- Preserve inspection-error handling and existing recovery modes.
+
+### Validation
+
+- Isolated detector checks passed on Android 11 and Android 16 with active VPNs.
+- Android 11 disconnected and reconnected detection passed. Full module recovery testing is pending.
+
 ## [1.0.3] — 2026-12-31
 
 Distinguishes a `dumpsys connectivity` inspection failure from a disconnected VPN.
